@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 SR FESTA | 새롬고등학교</title>
+<!-- 글꼴: 인터넷이 없으면 기기 기본 글꼴로 보이고, 기능은 그대로 작동합니다 -->
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Noto+Sans+KR:wght@400;600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+
+<script>
+/* ╔══════════════════════════════════════════════════════════╗
+   ║  1. 축제 정보: 내용을 바꿀 때는 이 부분만 수정하세요           ║
+   ║     - 글자는 큰따옴표 " " 안쪽만 고칩니다.                    ║
+   ║     - 항목을 늘릴 때는 { ... }, 한 묶음을 복사해 붙여 넣습니다.  ║
+   ╚══════════════════════════════════════════════════════════╝ */
+
+/* ── 기본 정보 ── [대괄호] 안의 글자는 화면에서 붉은색으로 강조됩니다 */
+const FESTA = {
+  school: "새롬고등학교",
+  name: "2027 [SR] FESTA",
+  slogan: "[S]eize your wo[R]ld",
+  date: "2027-05-21",          // 연-월-일 (요일은 자동 계산)
+  open: "09:00",
+  close: "17:00",
+  place: "새롬고등학교 운동장 및 교내 특별실",
+  intro: "새롬고 학생들이 함께 만드는 축제! 운동장 무대 공연과 체험 부스, 특별실 작품 전시를 한눈에 확인하세요.",
+  heroImage: "",               // 사진을 쓰려면 "hero.jpg"처럼 파일 이름 입력 (비우면 그림)
+  stage: "운동장 메인 무대",
+  stageMap: [50, 57.4],          // 지도 위 무대 위치 [왼쪽에서 %, 위에서 %]
+  boothOpen: "10:00",
+  boothClose: "16:00",
+  showPreview: true,           // 공연 일정의 "진행 중 화면 미리보기" 버튼 (공개할 때 false로 바꾸면 사라짐)
+  contact: ""                  // 문의처 (비워 두면 화면에 나오지 않음)
+};
+
+/* ── 공연 일정 ── part: 1 = 1부 오전, 2 = 2부 오후 / id는 서로 겹치지 않게
+      desc: 상세 내용 / note: 관람 안내 (팝업창에 나옵니다) */
+const PERFORMANCES = [
+  { id: "P1", part: 1, start: "09:00", end: "09:30", tag: "개막식",   title: "개회 선언 및 오케스트라 축하 연주", team: "오케스트라부 · 학생자치회", desc: "학생자치회의 개회 선언으로 축제의 문을 열고, 오케스트라부가 축하 연주를 들려드립니다.", note: "전교생이 함께하는 순서입니다. 반별로 모여 주세요." },
+  { id: "P2", part: 1, start: "10:00", end: "10:30", tag: "밴드",     title: "아침을 여는 라이브 셋리스트 4곡",   team: "교내 밴드부",             desc: "모두가 따라 부를 수 있는 노래와 밴드부의 첫 자작곡까지 네 곡을 이어서 연주합니다.",       note: "스피커 가까이는 소리가 크니 한 걸음 떨어져서 즐겨 주세요." },
+  { id: "P3", part: 1, start: "10:50", end: "11:20", tag: "연극",     title: "창작 단막극 '우리 반 비밀 노트'",   team: "연극동아리",              desc: "교실에서 발견된 주인 없는 노트를 둘러싼 하루를 그린 창작극입니다. 대본부터 소품까지 직접 만들었습니다.", note: "대사가 잘 들리도록 공연 중에는 조용히 관람해 주세요." },
+  { id: "P4", part: 1, start: "11:35", end: "12:00", tag: "합창",     title: "학급 합창 경연 우수팀 앙코르",      team: "2학년 연합 합창단",       desc: "교내 합창 경연에서 큰 박수를 받은 우수팀이 다시 무대에 올라 앙코르 곡을 부릅니다.",       note: "마지막 곡은 관객도 함께 부릅니다." },
+  { id: "P5", part: 2, start: "13:00", end: "13:30", tag: "댄스",     title: "스트리트 & K-POP 댄스 메들리",     team: "댄스동아리",              desc: "스트리트 댄스와 K-POP 커버를 한 흐름으로 엮은 메들리 무대입니다.",                       note: "무대 앞 통로는 비워 주세요." },
+  { id: "P6", part: 2, start: "13:50", end: "14:30", tag: "경연",     title: "SR 슈퍼스타 본선 무대",             team: "예선 통과 5팀 (보컬 · 랩)", desc: "예선을 통과한 다섯 팀이 한 곡씩 겨루는 본선입니다. 결과는 피날레에서 발표합니다.",         note: "모든 팀에게 똑같이 큰 응원을 보내 주세요." },
+  { id: "P7", part: 2, start: "14:50", end: "15:20", tag: "사물놀이", title: "신명나는 영남 사물놀이 한판",       team: "전통타악반",              desc: "꽹과리, 징, 장구, 북이 어우러지는 신명 나는 가락을 가까이에서 들어 보세요.",             note: "소리에 민감한 분은 뒤쪽 자리를 이용해 주세요." },
+  { id: "P8", part: 2, start: "16:20", end: "17:00", tag: "피날레",   title: "베스트 부스 시상식 및 전체 떼창",   team: "학생자치회 · 전교생",     desc: "베스트 부스와 SR 슈퍼스타를 시상하고, 모두 함께 노래하며 축제를 마무리합니다.",           note: "끝난 뒤에는 자리 주변을 함께 정리해 주세요." }
+];
+
+/* ── 지도 위 장소 ── map: [왼쪽에서 %, 위에서 %]
+      zone: "field" = 운동장, "indoor" = 특별실 / 한 장소에 부스를 여러 개 넣을 수 있습니다 */
+const PLACES = [
+  { id: "food",    zone: "field",  name: "먹거리 존", map: [25, 67] },
+  { id: "make",    zone: "field",  name: "체험 존",   map: [75, 67] },
+  { id: "play",    zone: "field",  name: "놀이 존",   map: [50, 76] },
+  { id: "it",      zone: "indoor", name: "정보실",    map: [17.4, 10.6] },
+  { id: "social",  zone: "indoor", name: "사회실",    map: [39.1, 10.6] },
+  { id: "library", zone: "indoor", name: "도서실",    map: [60.9, 10.6] },
+  { id: "art",     zone: "indoor", name: "미술실",    map: [82.6, 10.6] },
+  { id: "tech",    zone: "indoor", name: "기술실",    map: [17.4, 31.9] },
+  { id: "science", zone: "indoor", name: "과학실",    map: [39.1, 31.9] },
+  { id: "music",   zone: "indoor", name: "음악실",    map: [60.9, 31.9] },
+  { id: "media",   zone: "indoor", name: "시청각실",  map: [82.6, 31.9] }
+];
+
+/* ── 체험 부스 ──
+   category : "먹거리", "체험", "게임", "전시" 중 하나
+   host     : 운영 학급      club    : 동아리       place : 위 PLACES의 id
+   price    : 체험 비용(원), 0이면 무료              minutes : 걸리는 시간(분)
+   capacity : 1회 체험 정원(명)                      notes : 주의사항 목록
+   open, close : 이 부스만 운영시간이 다를 때 적습니다 (없으면 FESTA의 부스 시간)
+   먹거리 부스는 menu(메뉴·가격·맛)와 art(조리 그림) 또는 image(조리 사진)를 함께 적습니다 */
+const CATEGORIES = ["먹거리", "체험", "게임", "전시"];
+const BOOTHS = [
+  { id: "A-01", category: "체험", title: "에어로켓 & 형광 슬라임", host: "1학년 2반", club: "과학탐구반", place: "make", price: 0, minutes: 15, capacity: 8,
+    desc: "페트병 로켓을 발사하고 나만의 형광 슬라임을 만들어 보세요.",
+    notes: ["로켓 발사선 안으로 들어가지 마세요.", "슬라임을 만진 뒤에는 손을 씻어 주세요."] },
+  { id: "A-02", category: "먹거리", title: "달달 와플 & 레몬에이드", host: "2학년 1반", club: "요리동아리", place: "food", minutes: 10, capacity: 6,
+    desc: "주문을 받으면 반죽을 와플 팬에 부어 앞뒤로 노릇하게 굽고, 크림과 과일을 올려 바로 드립니다.",
+    art: "waffle", image: "",
+    menu: [{ name: "크림 과일 와플", price: 2500, taste: "겉은 바삭하고 속은 촉촉해요. 부드러운 크림에 새콤한 딸기가 어울려요." }, { name: "수제 레몬에이드", price: 1500, taste: "새콤한 레몬청에 탄산을 더해 시원하고 깔끔해요." }],
+    notes: ["밀, 달걀, 우유가 들어 있어요. 알레르기가 있으면 주문 전에 말해 주세요.", "와플 팬은 뜨거우니 조리대에 손을 대지 마세요."] },
+  { id: "A-03", category: "체험", title: "새롬네컷 즉석 사진관", host: "3학년 4반", club: "방송사진반", place: "play", price: 1000, minutes: 5, capacity: 4,
+    desc: "축제 전용 프레임으로 친구들과 4컷 추억 사진을 남겨 보세요.",
+    notes: ["소품은 쓰고 나서 제자리에 놓아 주세요.", "다른 사람이 함께 찍혔다면 올리기 전에 동의를 받아 주세요."] },
+  { id: "A-04", category: "게임", title: "양말 컬링 챔피언전", host: "1학년 5반", club: "체육부", place: "play", price: 0, minutes: 10, capacity: 8,
+    desc: "양말 공을 밀어 과녁 한가운데에 멈추면 승리하는 팀 대결입니다.",
+    notes: ["미끄러우니 경기장에서 뛰지 마세요."] },
+  { id: "A-05", category: "먹거리", title: "컵떡볶이 & 시원한 식혜", host: "2학년 6반", club: "학생자치회", place: "food", minutes: 10, capacity: 10,
+    desc: "큰 팬에 떡과 어묵을 넣고 양념이 배도록 저어 가며 끓인 뒤, 먹기 좋게 컵에 담아 드립니다.",
+    art: "tteok", image: "",
+    menu: [{ name: "컵떡볶이", price: 2000, taste: "매콤달콤한 양념에 떡이 쫄깃해요. 맵기는 보통이에요." }, { name: "시원한 식혜", price: 1000, taste: "은은하게 달고 시원해서 매운맛을 가라앉혀 줘요." }],
+    notes: ["밀, 대두, 생선(어묵)이 들어 있어요. 알레르기가 있으면 주문 전에 말해 주세요.", "국물이 뜨거우니 식혀서 드세요."] },
+  { id: "A-06", category: "체험", title: "타이다이 손수건 물들이기", host: "2학년 3반", club: "패션디자인반", place: "make", price: 2000, minutes: 20, capacity: 6,
+    desc: "고무줄로 묶고 물들여 세상에 하나뿐인 무늬를 만들어 보세요.",
+    notes: ["염료가 옷에 묻지 않도록 앞치마와 장갑을 착용해요.", "완성한 손수건은 비닐에 담아 가져가세요."] },
+  { id: "B-01", category: "게임", title: "미니 로봇 축구 & AI 퀴즈", host: "1학년 7반", club: "로봇코딩반", place: "it", price: 0, minutes: 15, capacity: 6,
+    desc: "코딩으로 직접 조종하는 로봇 축구 경기와 미니 게임을 체험하세요.",
+    notes: ["로봇을 들어 올리거나 떨어뜨리지 마세요."] },
+  { id: "B-02", category: "게임", title: "추리 방탈출 '사라진 시간표'", host: "3학년 2반", club: "추리동아리", place: "social", price: 1000, minutes: 15, capacity: 5,
+    desc: "곳곳의 단서를 조합해 15분 안에 자물쇠를 푸는 방탈출 게임입니다.",
+    notes: ["다음 팀을 위해 정답을 알려 주지 마세요.", "소품을 억지로 열거나 당기지 마세요."] },
+  { id: "B-03", category: "체험", title: "나만의 압화 책갈피 공방", host: "1학년 3반", club: "도서부", place: "library", price: 500, minutes: 15, capacity: 8,
+    desc: "꽃잎과 좋아하는 문장을 담아 코팅 책갈피를 만들어 보세요.",
+    notes: ["코팅기는 뜨거우니 진행 학생이 작동합니다.", "꽃가루 알레르기가 있으면 미리 말해 주세요."] },
+  { id: "B-04", category: "체험", title: "3D펜 키링 만들기", host: "2학년 5반", club: "발명반", place: "tech", price: 1000, minutes: 20, capacity: 6,
+    desc: "3D펜으로 도안을 따라 그려 입체 키링을 완성해 보세요.",
+    notes: ["펜 끝이 뜨거우니 만지지 마세요.", "기술실의 다른 공구와 기계는 만지지 마세요."] },
+  { id: "B-05", category: "체험", title: "보글보글 입욕제 연구소", host: "2학년 8반", club: "화학실험반", place: "science", price: 1500, minutes: 20, capacity: 6,
+    desc: "산과 염기의 반응을 알아보고 향기로운 입욕제를 빚어 보세요.",
+    notes: ["보안경과 장갑을 착용해요.", "재료를 먹거나 눈을 비비지 마세요."] },
+  { id: "B-06", category: "게임", title: "1초 듣고 노래 맞히기", host: "3학년 6반", club: "음악감상반", place: "music", price: 0, minutes: 10, capacity: 10,
+    desc: "딱 1초만 듣고 제목을 맞히는 음악 퀴즈에 도전해 보세요.",
+    notes: ["휴대폰으로 노래를 검색하면 실격이에요."] },
+  { id: "B-07", category: "전시", title: "움직이는 학교 로봇전", host: "2학년 2반", club: "로봇코딩반", place: "it", price: 0, minutes: 10, capacity: 12,
+    desc: "스마트 쓰레기통과 라인 트레이서 등 학생들이 만든 로봇이 움직이는 모습을 볼 수 있습니다.",
+    notes: ["작동 중인 로봇의 길을 막지 마세요."] },
+  { id: "B-08", category: "전시", title: "미술반 '봄의 색' 정기전", host: "3학년 1반", club: "미술반", place: "art", price: 0, minutes: 15, capacity: 20,
+    desc: "교정의 사계절을 담은 풍경화와 물레로 빚은 도자기 작품을 감상하세요.",
+    notes: ["작품은 눈으로만 감상해 주세요.", "사진은 플래시를 끄고 찍어 주세요."] },
+  { id: "B-09", category: "전시", title: "새롬의 하루 사진·영상전", host: "1학년 4반", club: "방송사진반", place: "media", price: 0, minutes: 15, capacity: 24,
+    desc: "등굣길부터 야간 자율학습까지, 학교의 하루를 담은 사진과 짧은 영상을 상영합니다.",
+    notes: ["상영 중에는 휴대폰 화면을 꺼 주세요."] }
+];
+
+/* ── 부스 대기 현황 ── playing: 지금 체험 중인 인원 / waiting: 기다리는 인원
+      ※ 서버가 없어서 자동으로 바뀌지 않습니다. 숫자를 고친 파일을 다시 올리면 반영됩니다.
+      updated: 숫자를 확인한 시각 (예: "11:30"). 비워 두면 "예시 수치"라고 표시됩니다 */
+const STATUS = {
+  updated: "",
+  "A-01": { playing: 8, waiting: 5 },   "A-02": { playing: 6, waiting: 9 },   "A-03": { playing: 4, waiting: 6 },
+  "A-04": { playing: 6, waiting: 0 },   "A-05": { playing: 10, waiting: 12 }, "A-06": { playing: 6, waiting: 3 },
+  "B-01": { playing: 6, waiting: 4 },   "B-02": { playing: 5, waiting: 10 },  "B-03": { playing: 5, waiting: 0 },
+  "B-04": { playing: 6, waiting: 2 },   "B-05": { playing: 4, waiting: 0 },   "B-06": { playing: 10, waiting: 3 },
+  "B-07": { playing: 7, waiting: 0 },   "B-08": { playing: 11, waiting: 0 },  "B-09": { playing: 18, waiting: 0 }
+};
+
+/* ── 동아리·학생 작품 ── image에 사진 파일 이름을 넣으면 그림 대신 사진이 나옵니다
+      art: 기본 그림 종류 ("paint", "band", "robot") */
+const WORKS = [
+  { title: "미술반 '봄의 색' 정기전",        meta: "미술실 · 수채화 · 도예",       desc: "교정의 사계절을 담은 풍경화와 물레로 빚은 도자기 작품을 감상하세요.",  art: "paint", image: "" },
+  { title: "밴드부 스페셜 스테이지",         meta: "운동장 메인 무대 · 10:00 공연", desc: "한 학기 동안 준비한 밴드부의 첫 자작곡을 무대에서 처음 공개합니다.",   art: "band",  image: "" },
+  { title: "로봇·코딩반 '움직이는 학교'",    meta: "정보실 · 자율주행 모형",        desc: "스마트 쓰레기통과 라인 트레이서 로봇을 직접 조작해 볼 수 있습니다.",  art: "robot", image: "" }
+];
+
+/* ── 지도에 표시할 편의시설 ── icon: "info", "medical_services", "wc" */
+const FACILITIES = [
+  { id: "F1", icon: "info",             title: "종합 안내소", desc: "길 안내와 분실물 접수를 도와드립니다.",     map: [50, 45.8] },
+  { id: "F2", icon: "medical_services", title: "보건 부스",   desc: "다치거나 몸이 좋지 않을 때 바로 찾아오세요.", map: [50, 86.5] },
+  { id: "F3", icon: "wc",               title: "화장실",      desc: "본관 1층 복도에 있습니다.",                 map: [50, 23.1] }
+];
+
+/* ── 공지사항 ── pin: true면 맨 위에 고정 / \n은 줄바꿈 */
+const NOTICES = [
+  { id: "N1", pin: true,  type: "안내", date: "2027-05-10", title: "2027 SR FESTA 일정 안내",      body: "일시: 2027년 5월 21일 09:00~17:00\n장소: 새롬고등학교 운동장 및 교내 특별실\n체험 부스는 10:00부터 16:00까지 운영합니다." },
+  { id: "N2", pin: false, type: "공연", date: "2027-05-12", title: "공연 관람 전에 확인해 주세요", body: "공연 시작 10분 전까지 운동장 메인 무대로 와 주세요.\n통로에는 앉지 말고, 공연 중에는 자리 이동을 줄여 주세요." },
+  { id: "N3", pin: false, type: "부스", date: "2027-05-12", title: "체험 부스 이용 방법",          body: "부스마다 걸리는 시간이 다르니 '나만의 축제'에서 방문 시간을 미리 정해 보세요.\n재료가 모두 떨어지면 일찍 마감할 수 있습니다." },
+  { id: "N4", pin: false, type: "안전", date: "2027-05-14", title: "안전한 축제를 위한 약속",      body: "무대와 전기 장비 가까이에서는 뛰지 말아 주세요.\n다친 사람이 있으면 보건 부스나 가까운 선생님께 바로 알려 주세요." },
+  { id: "N5", pin: false, type: "안내", date: "2027-05-14", title: "비가 올 때 운영 안내",         body: "날씨로 장소나 시간이 바뀌면 이 공지사항에서 알려 드립니다." }
+];
+</script>
+
+<style>
+/* ===== 2. 디자인 값 (첨부한 Stitch 디자인 시스템 그대로) ===== */
+:root {
+  --primary: #A6072D;            --on-primary: #FFFFFF;
+  --primary-container: #C92A42;
+  --secondary: #1960A3;          --on-secondary: #FFFFFF;
+  --secondary-container: #7DB6FF; --on-secondary-container: #00477F;
+  --tertiary: #005D54;           --on-tertiary: #FFFFFF;
+  --surface: #FFF8F7;            --lowest: #FFFFFF;
+  --low: #FFF0F0;                --container: #FFE9E8;
+  --high: #FEE2E1;               --variant: #FFDADA;
+  --on-surface: #271818;         --on-variant: #5A4041;
+  --outline: #8E7070;            --outline-variant: #E2BEBE;
+  --inverse: #3D2C2C;            --on-inverse: #FFEDEC;
+  --xs: 4px; --sm: 8px; --md: 16px; --lg: 24px; --xl: 32px; --section: 48px;
+  --display: "Bagel Fat One", "Noto Sans KR", sans-serif;
+  --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "Source Code Pro", Consolas, monospace;
+  --fast: 120ms ease-out;
+}
+
+/* ===== 3. 기본 ===== */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--surface); color: var(--on-surface);
+  font: 400 14px/22px var(--body); word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, select { font: inherit; color: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+.icon { width: 20px; height: 20px; flex: none; fill: currentColor; display: block; }
+.red { color: var(--primary-container); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--md); }
+main { flex: 1; }
+
+/* 글자 스타일 */
+.display { font: 400 32px/38px var(--display); letter-spacing: -.25px; text-wrap: balance; }
+.headline { font: 400 26px/34px var(--display); }
+.title-lg { font: 700 20px/28px var(--body); letter-spacing: -.1px; }
+.title { font: 700 16px/24px var(--body); }
+.text { color: var(--on-variant); text-wrap: pretty; }
+.small { font-size: 12px; line-height: 18px; letter-spacing: .1px; color: var(--on-variant); }
+.label { font: 600 12px/14px var(--body); letter-spacing: .2px; }
+.mono { font: 600 13px/18px var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ===== 4. 상단 메뉴 ===== */
+.header { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--outline-variant); }
+.header .wrap { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--sm); }
+.logo { display: inline-flex; align-items: center; gap: var(--sm); border-radius: 6px; }
+.logo-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--on-surface);
+  background: var(--primary-container); color: #fff; font: 400 17px/1 var(--display); transition: transform var(--fast); }
+.logo:hover .logo-mark { transform: rotate(-8deg) scale(1.06); }
+.logo-text { font: 700 16px/24px var(--body); white-space: nowrap; }
+.logo-text .red { font: 400 21px/24px var(--display); }
+.nav { display: none; }
+.nav a, .mobile-nav a { display: inline-flex; align-items: center; gap: 6px; font: 700 14px/20px var(--body); letter-spacing: .1px; }
+.nav a { padding: 8px 14px; border-radius: 9999px; transition: background var(--fast), color var(--fast); }
+.nav a:hover { background: var(--container); }
+.nav a[aria-current] { background: var(--primary); color: var(--on-primary); }
+.mobile-nav { padding: var(--sm) var(--md); border-top: 1px solid var(--outline-variant); background: var(--low); }
+.mobile-nav a { display: flex; min-height: 44px; }
+.mobile-nav a[aria-current] { color: var(--primary); }
+.count { min-width: 20px; padding: 2px 6px; border-radius: 9999px; background: var(--primary-container); color: #fff;
+  font: 600 12px/16px var(--body); text-align: center; }
+
+/* ===== 5. 버튼 ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: var(--sm) var(--md);
+  border-radius: 9999px; border: 1px solid var(--outline-variant); background: var(--lowest); font: 700 14px/20px var(--body); letter-spacing: .1px;
+  transition: transform var(--fast), background var(--fast), border-color var(--fast), color var(--fast); }
+.btn:hover { transform: translateY(-2px); background: var(--container); border-color: var(--on-surface); }
+.btn:active, .btn-icon:active { transform: translateY(0) scale(.97); }
+.btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--on-surface); }
+.btn.primary:hover { background: var(--primary-container); }
+.btn.compact { padding: 6px 12px; font-size: 12px; line-height: 16px; }
+.btn.compact .icon { width: 18px; height: 18px; }
+.btn.saved { background: var(--variant); border-color: var(--primary); color: var(--primary); }
+.btn-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--lowest);
+  border: 1px solid var(--outline-variant); transition: transform var(--fast), background var(--fast), color var(--fast); }
+.btn-icon:hover { background: var(--container); transform: translateY(-2px); }
+.btn-icon.saved { background: var(--variant); border-color: var(--primary); color: var(--primary); }
+
+/* ===== 6. 탭·필터 ===== */
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--xs); padding: var(--xs); border-radius: 9999px;
+  background: var(--container); border: 1px solid var(--outline-variant); }
+.tabs button { display: inline-flex; align-items: center; justify-content: center; gap: var(--xs); min-height: 36px; padding: var(--sm) 6px;
+  border-radius: 9999px; color: var(--on-variant); font: 700 12px/16px var(--body); letter-spacing: .2px; white-space: nowrap;
+  transition: background var(--fast), color var(--fast); }
+.tabs button:hover { background: var(--variant); }
+.tabs [aria-selected="true"], .tabs [aria-pressed="true"] { background: var(--primary); color: #fff; }
+.tabs.blue [aria-selected="true"], .tabs.blue [aria-pressed="true"] { background: var(--secondary); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sm); }
+.chips .btn[aria-pressed="true"] { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+
+/* ===== 7. 카드 ===== */
+.stack { display: flex; flex-direction: column; gap: var(--md); }
+.head { display: flex; flex-direction: column; gap: var(--xs); }
+.grid { display: grid; gap: var(--md); }
+.card { display: flex; flex-direction: column; gap: var(--sm); padding: var(--md); border-radius: 16px; background: var(--lowest);
+  border: 1px solid var(--outline-variant); transition: transform var(--fast), border-color var(--fast); }
+.card.lift:hover { transform: translateY(-2px); border-color: var(--outline); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--sm); }
+.tag { padding: var(--xs) var(--sm); border-radius: 9999px; background: var(--variant); color: var(--on-variant); font: 600 12px/14px var(--body); letter-spacing: .2px; white-space: nowrap; }
+.tag.blue { background: var(--secondary-container); color: var(--on-secondary-container); }
+.tag.teal { background: var(--tertiary); color: #fff; }
+.card .mono { color: var(--primary); }
+.booth .mono { color: var(--secondary); }
+.booth footer { margin-top: auto; padding-top: var(--sm); border-top: 1px solid var(--outline-variant); color: var(--on-variant); }
+.booth .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sm); margin-top: var(--sm); }
+.media { width: 100%; height: 176px; border-radius: 12px; object-fit: cover; display: block; }
+.empty { align-items: center; text-align: center; padding: var(--section) var(--md); gap: var(--md); }
+.empty .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sm); }
+
+/* ===== 8. 화면(페이지) ===== */
+.page { transition: opacity 150ms cubic-bezier(.3,0,1,1); }
+.page.leaving { opacity: 0; }
+.page.entering { animation: enter 320ms cubic-bezier(.2,0,0,1); }
+.fade { animation: enter 220ms cubic-bezier(.2,0,0,1); }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+.band { padding: var(--xl) 0; }
+.band.tint { background: var(--low); border-top: 1px solid var(--outline-variant); }
+.band.tint.both { border-bottom: 1px solid var(--outline-variant); }
+.hero { display: grid; gap: var(--lg); }
+.hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--md); }
+.when { display: inline-flex; align-items: center; gap: var(--xs); padding: var(--xs) var(--md); border-radius: 9999px; background: var(--variant);
+  color: var(--on-variant); border: 1px solid var(--outline-variant); font-variant-numeric: tabular-nums; }
+.when .icon { color: var(--primary); }
+.poster { padding: var(--sm); border-radius: 20px; border: 1px solid var(--on-surface); background: var(--lowest); display: flex; flex-direction: column; gap: var(--sm); }
+.poster .media { height: 192px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--xs); text-align: center; }
+.stats div { padding: var(--sm) var(--xs); border-radius: 6px; background: var(--low); }
+.stats .label { display: block; color: var(--on-variant); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sm); }
+.more { align-self: center; }
+
+/* ===== 9. 축제 지도 ===== */
+.map-layout { display: grid; gap: var(--md); align-items: start; }
+.map { position: relative; padding: 0; border-radius: 20px; border: 1px solid var(--on-surface); overflow: hidden; background: #E4F1E3; }
+.map > svg { display: block; width: 100%; height: auto; }
+.pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 46px; height: 32px; padding: 0 6px; border-radius: 9999px;
+  border: 1.5px solid var(--on-surface); background: var(--secondary); color: #fff; font: 600 13px/1 var(--mono); transition: transform var(--fast), background var(--fast), color var(--fast); }
+.pin.zone { font-family: var(--body); font-weight: 700; padding: 0 10px; white-space: nowrap; }
+.pin.stage { background: var(--primary); font: 700 13px/1 var(--body); padding: 0 12px; }
+.pin.facility { min-width: 34px; height: 34px; padding: 0; background: var(--tertiary); }
+.pin:hover { transform: translate(-50%, -50%) scale(1.12); }
+.pin[aria-pressed="true"] { background: #fff; color: var(--on-surface); transform: translate(-50%, -50%) scale(1.18); z-index: 2; box-shadow: 0 0 0 3px var(--primary-container); }
+.place-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--outline-variant); transition: background var(--fast); }
+.place-list li:last-child button { border-bottom: 0; }
+.place-list button:hover { background: var(--low); }
+.place-list button { justify-content: space-between; }
+
+/* ===== 10. 나만의 축제·공지 ===== */
+.progress { height: 12px; border-radius: 9999px; border: 1px solid var(--on-surface); background: var(--lowest); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--primary-container); transform-origin: left; transition: transform 220ms; }
+.my-tools { display: flex; flex-wrap: wrap; gap: var(--sm); }
+.my-item .controls { display: flex; align-items: center; gap: var(--sm); }
+.my-item select { position: relative; z-index: 1; flex: 0 1 150px; min-width: 0; min-height: 40px; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--outline); background: var(--lowest); font-size: 16px; }
+.warn { color: #93000A; font-weight: 700; }
+.notice { padding: 0; gap: 0; overflow: hidden; }
+.notice > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: var(--md); text-align: left; transition: background var(--fast); }
+.notice > button:hover { background: var(--low); }
+.notice > button > span:first-child { flex: 1; display: grid; gap: 6px; }
+.notice .meta { display: flex; align-items: center; gap: var(--sm); }
+.notice .arrow { transition: transform var(--fast); }
+.notice [aria-expanded="true"] .arrow { transform: rotate(180deg); }
+.notice .answer { padding: var(--md); border-top: 1px solid var(--outline-variant); white-space: pre-line; font-size: 16px; line-height: 26px; }
+
+/* ===== 10-1. 검색·대기 현황·팝업창·타임라인 ===== */
+.search { position: relative; max-width: 480px; width: 100%; }
+.search > .icon { position: absolute; left: 16px; top: 14px; color: var(--on-variant); pointer-events: none; }
+.search input { width: 100%; height: 48px; padding: 0 48px 0 44px; border: 1px solid var(--outline); border-radius: 9999px; background: var(--lowest); color: var(--on-surface); font: 400 16px/24px var(--body); }
+.search input::placeholder { color: var(--on-variant); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
+.search button:hover { background: var(--container); }
+
+.open { position: relative; }                       /* 카드 전체를 누를 수 있게 하는 부분 */
+.open .cover { display: block; width: 100%; text-align: left; font: inherit; letter-spacing: inherit; }
+.open .cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.open .cover:focus-visible { outline: none; }
+.open .cover:focus-visible::after { outline: 2px solid var(--primary); outline-offset: 2px; }
+.open .btn, .open .btn-icon { position: relative; z-index: 1; }
+.crowd { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 600 12px/18px var(--body); font-variant-numeric: tabular-nums; }
+.crowd .go { color: var(--tertiary); }
+.crowd .wait { color: var(--primary); }
+
+dialog { width: min(560px, calc(100vw - 24px)); max-height: min(86vh, 860px); padding: 0; border: 1px solid var(--on-surface); border-radius: 24px; background: var(--surface); color: var(--on-surface); overflow: auto; overscroll-behavior: contain; }
+dialog[open] { animation: enter 220ms cubic-bezier(.2,0,0,1); }
+dialog::backdrop { background: rgba(39, 24, 24, .55); }
+html:has(dialog[open]) { overflow: hidden; }
+.dialog-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--sm); padding: 12px var(--md); background: var(--surface); border-bottom: 1px solid var(--outline-variant); }
+.dialog-head > div { display: flex; align-items: center; gap: var(--sm); }
+.dialog-body { display: flex; flex-direction: column; gap: var(--md); padding: var(--md); }
+.dialog-body h3 { margin-bottom: 4px; }
+.dialog-body .stats .title { font-variant-numeric: tabular-nums; }
+.dialog-body .stats div { background: var(--container); }
+.dialog-body .media { height: 210px; border: 1px solid var(--on-surface); }
+.info { margin: 0; }
+.info div { display: grid; grid-template-columns: 104px 1fr; gap: var(--sm); padding: 9px 0; border-bottom: 1px solid var(--outline-variant); }
+.info dt { font-weight: 700; color: var(--on-variant); }
+.info dd { margin: 0; }
+.menu li { padding: 10px 0; border-bottom: 1px solid var(--outline-variant); }
+.notes { list-style: disc; padding-left: 20px; }
+.notes li + li { margin-top: 4px; }
+
+.now-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sm) var(--md); padding: 12px var(--md); border-radius: 16px; background: var(--container); border: 1px solid var(--outline-variant); }
+.timeline { display: flex; flex-direction: column; gap: var(--md); }
+.timeline li { position: relative; display: grid; grid-template-columns: 52px 1fr; column-gap: 32px; }
+.timeline li::before { content: ""; position: absolute; left: 67px; top: 0; bottom: -16px; width: 2px; background: var(--outline-variant); }
+.timeline li:first-child::before { top: 28px; }
+.timeline li:last-child::before { bottom: auto; height: 28px; }
+.timeline li::after { content: ""; position: absolute; left: 60px; top: 20px; width: 16px; height: 16px; border-radius: 50%; background: var(--lowest); border: 3px solid var(--primary); }
+.timeline li > .mono { padding-top: 19px; text-align: right; color: var(--primary); font-size: 14px; }
+.timeline li.done::after { border-color: var(--outline-variant); }
+.timeline li.done > .mono { color: var(--on-variant); }
+.timeline li.now::after { background: var(--primary); box-shadow: 0 0 0 5px var(--variant); }
+.card.now { background: var(--high); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.card.done { background: transparent; }
+.tag.live { background: var(--primary); color: #fff; }
+
+.place-booths li { padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
+.place-booths li:last-child { border-bottom: 0; padding-bottom: 0; }
+.place-booths li > button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--sm); width: 100%; min-height: 44px; padding: 6px; margin: -6px 0; text-align: left; border-radius: 12px; transition: background var(--fast); }
+.place-booths li > button:hover, .place-booths .picked { background: var(--low); }
+.place-booths .icon { transform: rotate(-90deg); }
+
+/* ===== 11. 하단·알림 ===== */
+.footer { border-top: 1px solid var(--outline-variant); padding: var(--lg) 0; }
+.footer .wrap { display: flex; flex-direction: column; gap: var(--xs); }
+.toast { position: fixed; z-index: 50; left: 50%; bottom: 20px; width: max-content; max-width: calc(100% - 32px); translate: -50% 0; display: flex; align-items: center; gap: var(--md);
+  padding: 12px 20px; border-radius: 9999px; background: var(--inverse); color: var(--on-inverse); }
+.toast button { flex: none; min-height: 32px; color: #FFB3B4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== 12. 넓은 화면(태블릿·PC) ===== */
+@media (min-width: 640px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .wrap { padding: 0 var(--lg); }
+  .header .wrap { height: 64px; }
+  .nav { display: flex; gap: var(--xs); }
+  #menu-btn, .mobile-nav { display: none !important; }
+  .display { font-size: 52px; line-height: 60px; letter-spacing: -.5px; }
+  .headline { font-size: 36px; line-height: 44px; letter-spacing: -.25px; }
+  .hero-copy .text, .stack > .head > .small { font-size: 16px; line-height: 26px; }
+  .band { padding: var(--section) 0; }
+  .stack { gap: var(--lg); }
+  .grid { gap: var(--lg); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .tabs { width: max-content; grid-auto-columns: minmax(150px, 1fr); }
+  .hero { grid-template-columns: 5fr 7fr; grid-template-rows: 1fr auto auto 1fr; column-gap: var(--xl); }
+  .hero-copy { grid-area: 2 / 1; }
+  .hero > .two { grid-area: 3 / 1; justify-self: start; min-width: 300px; }
+  .poster { grid-area: 1 / 2 / 5 / 3; }
+  .poster .media { height: 380px; }
+  .map-layout { grid-template-columns: 1fr 1fr; gap: var(--lg); }
+  .narrow { max-width: 800px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<!-- 아이콘 모음 (Material Symbols) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bookmark" viewBox="0 -960 960 960"><path d="M200-120v-665q0-24 18-42t42-18h440q24 0 42 18t18 42v665L480-240 200-120Zm60-91 220-93 220 93v-574H260v574Zm0-574h440-440Z"/></symbol><symbol id="i-bookmark_added" viewBox="0 -960 960 960"><path d="M716-605 610-711l42-43 64 64 148-149 43 43-191 191ZM200-120v-665q0-24 18-42t42-18h290v60H260v574l220-93 220 93v-334h60v425L480-240 200-120Zm60-665h290-290Z"/></symbol><symbol id="i-calendar_today" viewBox="0 -960 960 960"><path d="M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></symbol><symbol id="i-check" viewBox="0 -960 960 960"><path d="M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z"/></symbol><symbol id="i-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol><symbol id="i-content_copy" viewBox="0 -960 960 960"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-620h60v620h500v60H180Zm120-180v-560 560Z"/></symbol><symbol id="i-delete" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-41v-60h188v-30h264v30h188v60h-41v570q0 24-18 42t-42 18H261Zm438-630H261v570h438v-570ZM367-266h60v-399h-60v399Zm166 0h60v-399h-60v399ZM261-750v570-570Z"/></symbol><symbol id="i-festival" viewBox="0 -960 960 960"><path d="M85-80q23-67 35-145t15-172q-42-13-68.5-52T40-536v-60q115-40 235-118.5T480-880q85 87 205 165.5T920-596v60q0 48-26 87t-68 52q2 90 14.5 169T876-80H85Zm105-516h580q-73-37-145-87T480-798q-69 62-142 113t-148 89Zm393 145q32 0 52-25.5t20-59.5H510q0 34 20.5 59.5T583-451Zm-205 0q32 0 52-25.5t20-59.5H305q0 34 20.5 59.5T378-451Zm-205 0q32 0 52-25.5t20-59.5H100q0 34 20.5 59.5T173-451Zm-8 311h133q8-51 14-111t11-149q-11-5-25.5-17.5T278-441q-17 20-37.5 32T195-392q-3 72-10.5 133.5T165-140Zm195 0h241q-8-52-13-112t-9-141q-33-2-60.5-16.5T477-449q-14 25-39 39.5T382-393q-4 64-8.5 127T360-140Zm302 0h134q-14-61-21-123.5T766-392q-24-5-42.5-16.5T688-441q-10 14-24 25t-26 16q3 57 8.5 120.5T662-140Zm126-311q32 0 52-25.5t20-59.5H715q0 34 20.5 59.5T788-451Z"/></symbol><symbol id="i-info" viewBox="0 -960 960 960"><path d="M453-280h60v-240h-60v240Zm50.5-323.2q9.5-9.2 9.5-22.8 0-14.45-9.48-24.22-9.48-9.78-23.5-9.78t-23.52 9.78Q447-640.45 447-626q0 13.6 9.48 22.8 9.48 9.2 23.5 9.2t23.52-9.2ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol><symbol id="i-keyboard_arrow_down" viewBox="0 -960 960 960"><path d="M480-344 240-584l43-43 197 197 197-197 43 43-240 240Z"/></symbol><symbol id="i-location_on" viewBox="0 -960 960 960"><path d="M529.5-510.5Q550-531 550-560t-20.5-49.5Q509-630 480-630t-49.5 20.5Q410-589 410-560t20.5 49.5Q451-490 480-490t49.5-20.5ZM480-159q133-121 196.5-219.5T740-552q0-118-75.5-193T480-820q-109 0-184.5 75T220-552q0 75 65 173.5T480-159Zm0 79Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z"/></symbol><symbol id="i-medical_services" viewBox="0 -960 960 960"><path d="M140-80q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h180v-100q0-24 18-42t42-18h200q24 0 42 18t18 42v100h180q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm240-580h200v-100H380v100ZM140-140v-520 520Zm310-230v120h60v-120h120v-60H510v-120h-60v120H330v60h120Z"/></symbol><symbol id="i-menu" viewBox="0 -960 960 960"><path d="M120-240v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></symbol><symbol id="i-school" viewBox="0 -960 960 960"><path d="M479-120 189-279v-240L40-600l439-240 441 240v317h-60v-282l-91 46v240L479-120Zm0-308 315-172-315-169-313 169 313 172Zm0 240 230-127v-168L479-360 249-485v170l230 127Zm1-240Zm-1 74Zm0 0Z"/></symbol><symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol><symbol id="i-wc" viewBox="0 -960 960 960"><path d="M212-80v-300h-50v-228q0-29 21.5-50.5t50.24-21.5h104.52q28.74 0 50.24 21.5Q410-637 410-608v228h-50v300H212Zm22.5-675.42q-21.5-21.42-21.5-51.5t21.42-51.58q21.42-21.5 51.5-21.5t51.58 21.42q21.5 21.42 21.5 51.5t-21.42 51.58q-21.42 21.5-51.5 21.5t-51.58-21.42ZM630-80v-240H526l86-311q7.22-23.59 26.61-36.3Q658-680 684-680t45.39 12.7Q748.78-654.59 756-631l86 311H738v240H630Zm2.5-675.42q-21.5-21.42-21.5-51.5t21.42-51.58q21.42-21.5 51.5-21.5t51.58 21.42q21.5 21.42 21.5 51.5t-21.42 51.58q-21.42 21.5-51.5 21.5t-51.58-21.42Z"/></symbol></svg>
+
+<!-- ===== 상단 메뉴 ===== -->
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="#home" data-page="home" aria-label="메인 홈페이지로 이동">
+      <span class="logo-mark" aria-hidden="true">SR</span>
+      <span class="logo-text" data-fill="name"></span>
+    </a>
+    <nav class="nav" aria-label="주 메뉴"></nav>
+    <button class="btn-icon" id="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="모바일 메뉴" hidden></nav>
+</header>
+
+<main>
+  <!-- ===== 화면 1. 메인 홈페이지 ===== -->
+  <div class="page" id="page-home" hidden>
+    <section class="band"><div class="wrap hero">
+      <div class="hero-copy">
+        <span class="when label"><svg class="icon"><use href="#i-calendar_today"/></svg><span data-fill="when"></span></span>
+        <h1 class="display" tabindex="-1"><span data-fill="slogan"></span>,<br><span data-fill="name"></span></h1>
+        <p class="text" data-fill="intro"></p>
+        <p class="when label"><svg class="icon"><use href="#i-location_on"/></svg><span data-fill="place"></span></p>
+      </div>
+      <div class="poster">
+        <div id="hero-image"></div>
+        <div class="stats">
+          <div><span class="label">무대 공연</span><span class="title" style="color:var(--primary)" id="stat-stage"></span></div>
+          <div><span class="label">체험 부스</span><span class="title" style="color:var(--secondary)" id="stat-booth"></span></div>
+          <div><span class="label">동아리 작품</span><span class="title" style="color:var(--tertiary)" id="stat-work"></span></div>
+        </div>
+      </div>
+      <div class="two">
+        <a class="btn primary" href="#schedule" data-page="schedule">공연 일정</a>
+        <a class="btn" href="#booths" data-page="booths">체험 부스</a>
+      </div>
+    </div></section>
+
+    <section class="band tint both"><div class="wrap stack">
+      <div class="head"><h2 class="headline">공연 일정</h2><p class="small" data-fill="stageInfo"></p></div>
+      <div class="tabs" role="tablist" aria-label="공연 시간대 선택" data-tabs="part"></div>
+      <div class="grid" data-list="performances" role="tabpanel" aria-label="공연 목록"></div>
+    </div></section>
+
+    <section class="band"><div class="wrap stack">
+      <div class="head"><h2 class="headline">체험 부스 안내</h2><p class="small" data-fill="boothInfo"></p></div>
+      <div class="tabs blue" role="tablist" aria-label="부스 구역 선택" data-tabs="homeZone"></div>
+      <div class="grid three" id="home-booths" role="tabpanel" aria-label="부스 목록"></div>
+      <a class="btn more" href="#booths" data-page="booths">체험 부스 모두 보기</a>
+    </div></section>
+
+    <section class="band tint"><div class="wrap stack">
+      <div class="head"><h2 class="headline">동아리·학생 작품 소개</h2><p class="small">한 학기 동안 준비한 동아리 활동 결과물을 만나보세요.</p></div>
+      <div class="grid three" id="works"></div>
+    </div></section>
+  </div>
+
+  <!-- ===== 화면 2. 체험 부스 ===== -->
+  <div class="page" id="page-booths" hidden>
+    <section class="band"><div class="wrap stack">
+      <div class="head"><h1 class="headline" tabindex="-1">체험 부스</h1><p class="small" data-fill="boothInfo"></p></div>
+      <div class="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="booth-search" placeholder="부스 이름으로 검색" aria-label="부스 이름으로 검색" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="search-clear" data-action="clear-search" aria-label="검색어 지우기" hidden><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="tabs blue" role="tablist" aria-label="부스 구역 선택" data-tabs="zone"></div>
+      <div class="chips" id="category-chips" role="group" aria-label="부스 종류 선택"></div>
+      <p class="small" id="booth-count" role="status"></p>
+      <div class="grid three" id="all-booths" role="tabpanel" aria-label="부스 목록"></div>
+    </div></section>
+  </div>
+
+  <!-- ===== 화면 3. 공연 일정 ===== -->
+  <div class="page" id="page-schedule" hidden>
+    <section class="band"><div class="wrap"><div class="stack narrow">
+      <div class="head"><h1 class="headline" tabindex="-1">공연 일정</h1><p class="small" data-fill="stageInfo"></p></div>
+      <div class="now-bar" id="now-bar"></div>
+      <div class="tabs" role="tablist" aria-label="공연 시간대 선택" data-tabs="part"></div>
+      <ol class="timeline" id="timeline" role="tabpanel" aria-label="시간순 공연 목록" style="margin:0;padding:0;list-style:none"></ol>
+    </div></div></section>
+  </div>
+
+  <!-- ===== 화면 4. 축제 지도 ===== -->
+  <div class="page" id="page-map" hidden>
+    <section class="band"><div class="wrap stack">
+      <div class="head"><h1 class="headline" tabindex="-1">축제 지도</h1><p class="small">장소를 누르면 그곳의 부스와 대기 현황을 볼 수 있어요. 위치를 간단히 나타낸 약도입니다.</p></div>
+      <div class="tabs blue" role="group" aria-label="지도 표시 선택" data-tabs="mapFilter"></div>
+      <div class="map-layout">
+        <div class="map" id="map">
+          <!-- 지도 배경 그림: 건물 모양을 바꾸려면 이 SVG를 수정하세요 -->
+          <svg viewBox="0 0 800 1080" aria-hidden="true" font-family="Noto Sans KR, sans-serif" font-weight="700" text-anchor="middle">
+            <g stroke="#271818" stroke-width="3">
+              <rect x="40" y="40" width="720" height="420" rx="20" fill="#FFF8F7"/>
+              <g fill="#FFFFFF" stroke="#E2BEBE">
+                <rect x="60" y="60" width="158" height="150" rx="12"/><rect x="234" y="60" width="158" height="150" rx="12"/><rect x="408" y="60" width="158" height="150" rx="12"/><rect x="582" y="60" width="158" height="150" rx="12"/><rect x="60" y="290" width="158" height="150" rx="12"/><rect x="234" y="290" width="158" height="150" rx="12"/><rect x="408" y="290" width="158" height="150" rx="12"/><rect x="582" y="290" width="158" height="150" rx="12"/>
+              </g>
+              <rect x="40" y="530" width="720" height="470" rx="150" fill="#FFB3B4"/>
+              <rect x="80" y="565" width="640" height="400" rx="120" fill="#BFE3C0" stroke="#fff"/>
+              <rect x="285" y="575" width="230" height="90" rx="12" fill="#C92A42"/>
+              <rect x="320" y="1040" width="160" height="40" fill="#E2BEBE" stroke="none"/>
+            </g>
+            <g fill="#5A4041" font-size="28" id="room-names"></g>
+            <text x="150" y="259" font-size="26" fill="#A6072D">본관 특별실</text>
+            <text x="400" y="1069" font-size="24" fill="#271818">정문</text>
+            <text x="400" y="722" font-size="28" fill="#005D54">운동장</text>
+          </svg>
+          <div id="pins"></div>
+        </div>
+        <div class="stack">
+          <div class="card booth" id="map-info" aria-live="polite"></div>
+          <div class="card"><h2 class="title">장소 목록</h2><ul class="place-list" id="place-list"></ul></div>
+        </div>
+      </div>
+    </div></section>
+  </div>
+
+  <!-- ===== 화면 5. 나만의 축제 ===== -->
+  <div class="page" id="page-my" hidden>
+    <section class="band"><div class="wrap narrow-wrap"><div class="stack narrow">
+      <div class="head"><h1 class="headline" tabindex="-1">나만의 축제</h1><p class="small">담아 둔 공연과 부스를 시간 순서대로 모았어요. 이 브라우저에만 저장됩니다.</p></div>
+      <div class="stack" id="my-list"></div>
+    </div></div></section>
+  </div>
+
+  <!-- ===== 화면 6. 공지사항 ===== -->
+  <div class="page" id="page-notice" hidden>
+    <section class="band"><div class="wrap"><div class="stack narrow">
+      <div class="head"><h1 class="headline" tabindex="-1">공지사항</h1><p class="small">제목을 누르면 자세한 내용을 볼 수 있어요.</p></div>
+      <div class="chips" id="notice-chips" role="group" aria-label="공지 종류 선택"></div>
+      <div class="stack" id="notice-list" style="gap:8px"></div>
+    </div></div></section>
+  </div>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <span class="title"><span data-fill="school"></span> <span data-fill="name"></span></span>
+  <p class="small"><span data-fill="when"></span><br><span data-fill="place"></span><span data-fill="contactLine"></span></p>
+</div></footer>
+
+<!-- ===== 상세정보 팝업창 (부스·공연 공용) ===== -->
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+
+<div class="toast fade" id="toast" role="status" hidden></div>
+
+<script>
+/* ===== 13. 자주 쓰는 작은 기능 ===== */
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+// 데이터 속 특수문자(<, & 등)를 안전하게 글자로 바꿔 줍니다
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// [대괄호] 글자를 붉은색으로 강조합니다
+const brand = s => esc(s).replace(/\[(.+?)\]/g, '<span class="red">$1</span>');
+const plain = s => s.replace(/[\[\]]/g, "");
+const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const toTime = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const ZONES = { field: "운동장", indoor: "특별실" };
+
+/* ===== 14. 현재 상태 (어떤 탭을 골랐는지 등) ===== */
+const PAGES = { home: "홈", booths: "체험 부스", schedule: "공연 일정", map: "축제 지도", my: "나만의 축제", notice: "공지사항" };
+const state = { page: "", part: 1, homeZone: "field", zone: "all", category: "전체", query: "", mapFilter: "all", place: "", pickedBooth: "", dialog: "", previewTime: "", noticeType: "전체", openNotices: ["N1"] };
+
+/* 담은 목록: { "A-01": { time: "10:30", done: false }, "P2": {} } */
+const STORE_KEY = "sr-festa-2027";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { saved = {}; }
+const findPerf = id => PERFORMANCES.find(p => p.id === id);
+const findBooth = id => BOOTHS.find(b => b.id === id);
+Object.keys(saved).forEach(id => { if (!findPerf(id) && !findBooth(id)) delete saved[id]; });
+
+/* 부스·장소 정보를 화면용 글자로 바꾸는 기능 */
+const placeOf = b => PLACES.find(p => p.id === b.place) || { id: "", zone: "field", name: "위치 미정", map: [50, 50] };
+const placeName = b => (placeOf(b).zone === "field" ? "운동장 " : "") + placeOf(b).name;
+const won = n => n ? n.toLocaleString("ko-KR") + "원" : "무료";
+const priceText = b => b.menu ? won(Math.min(...b.menu.map(m => m.price))) + "부터" : won(b.price);
+const statusNote = STATUS.updated ? STATUS.updated + " 기준" : "예시 수치";
+/* 대기 인원으로 계산한 예상 대기 시간: 앞 사람들이 정원만큼씩 들어간다고 봅니다 */
+function waitText(b) {
+  const s = STATUS[b.id];
+  if (!s) return "정보 없음";
+  if (!s.waiting && s.playing < b.capacity) return "바로 가능";
+  return "약 " + (Math.floor(s.waiting / b.capacity) + 1) * b.minutes + "분 이내";
+}
+function crowd(b) {
+  const s = STATUS[b.id];
+  if (!s) return "";
+  return `<p class="crowd"><span>체험 중 ${s.playing}/${b.capacity}명</span><span class="${s.waiting ? "wait" : "go"}">${s.waiting ? "대기 " + s.waiting + "명" : "대기 없음"}</span></p>`;
+}
+
+/* 공연 상태: "done" 끝남, "now" 진행 중, "" 예정 (축제 당일에만 기기 시계로 계산) */
+function clock() {
+  if (state.previewTime) return toMin(state.previewTime);
+  const d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return today === FESTA.date ? d.getHours() * 60 + d.getMinutes() : today > FESTA.date ? 9999 : -1;
+}
+function perfState(p) {
+  const now = clock();
+  return now >= toMin(p.end) ? "done" : now >= toMin(p.start) ? "now" : "";
+}
+
+function store() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* 저장이 막힌 브라우저에서는 새로고침 전까지만 유지 */ }
+}
+
+/* ===== 15. 카드 만들기 ===== */
+const blueTag = tag => ["밴드", "합창", "댄스", "사물놀이", "체험", "전시"].includes(tag) ? "blue" : "";
+function perfCard(p) {
+  const on = !!saved[p.id], st = perfState(p);
+  return `<article class="card lift open ${st}">
+    <div class="row"><span class="mono">${p.start} - ${p.end}</span><span>${st === "now" ? `<span class="tag live">진행 중</span> ` : st === "done" ? `<span class="tag">종료</span> ` : ""}<span class="tag ${blueTag(p.tag)}">${esc(p.tag)}</span></span></div>
+    <div class="row"><div><h3 class="title"><button type="button" class="cover" data-action="open" data-id="${p.id}" aria-haspopup="dialog">${esc(p.title)}</button></h3><p class="small">${esc(p.team)}</p></div>
+      <button type="button" class="btn-icon ${on ? "saved" : ""}" data-action="save" data-id="${p.id}" aria-pressed="${on}" aria-label="${esc(p.title)} 나만의 축제에 담기">${icon(on ? "bookmark_added" : "bookmark")}</button></div>
+  </article>`;
+}
+function saveButton(id) {
+  const on = !!saved[id];
+  return `<button type="button" class="btn compact ${on ? "saved" : ""}" data-action="save" data-id="${id}" aria-pressed="${on}">${icon(on ? "bookmark_added" : "bookmark")}${on ? "담았어요" : "담기"}</button>`;
+}
+function boothCard(b) {
+  return `<article class="card booth lift open"><div class="row"><span class="mono">${esc(b.id)}</span><span class="tag ${blueTag(b.category)}">${esc(b.category)}</span></div>
+    <h3 class="title"><button type="button" class="cover" data-action="open" data-id="${b.id}" aria-haspopup="dialog">${esc(b.title)}</button></h3><p class="text">${esc(b.desc)}</p>
+    <footer><p class="label" style="margin-bottom:6px">${esc(b.host)} · ${esc(placeName(b))} · 약 ${b.minutes}분</p>${crowd(b)}</footer>
+    <div class="actions" style="margin-top:0"><button type="button" class="btn compact" data-action="find" data-id="${b.id}">${icon("location_on")}지도에서 보기</button>${saveButton(b.id)}</div></article>`;
+}
+
+/* 상세정보 팝업창 내용 */
+function infoRows(rows) {
+  return `<dl class="info">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+}
+function dialogHead(code, tags) {
+  return `<div class="dialog-head"><div><span class="mono">${esc(code)}</span>${tags}</div><button type="button" class="btn-icon" data-action="close" aria-label="닫기">${icon("close")}</button></div>`;
+}
+function dialogButtons(id) {
+  return `<div class="two"><button type="button" class="btn" data-action="find" data-id="${id}">${icon("location_on")}지도에서 보기</button>${saveButton(id).replace("btn compact", "btn")}</div>
+    <button type="button" class="btn primary" data-action="close">닫기</button>`;
+}
+function boothDialog(b) {
+  const s = STATUS[b.id];
+  return dialogHead(b.id, `<span class="tag ${blueTag(b.category)}">${esc(b.category)}</span>`) + `<div class="dialog-body">
+    <h2 class="title-lg" id="dialog-title" tabindex="-1">${esc(b.title)}</h2>
+    ${b.menu ? picture(b.image, b.art, b.title + " 조리 모습") : ""}
+    ${s ? `<div><div class="stats"><div><span class="label">체험 중</span><span class="title">${s.playing}/${b.capacity}명</span></div><div><span class="label">대기 인원</span><span class="title">${s.waiting}명</span></div><div><span class="label">예상 대기</span><span class="title">${waitText(b)}</span></div></div><p class="small" style="margin-top:4px">대기 현황: ${esc(statusNote)}</p></div>` : ""}
+    ${infoRows([["운영 학급", b.host + (b.club ? " (" + b.club + ")" : "")], ["위치", placeName(b)], ["운영시간", (b.open || FESTA.boothOpen) + " - " + (b.close || FESTA.boothClose)], ["체험 비용", priceText(b)], ["1회 체험 정원", b.capacity + "명"], ["걸리는 시간", "약 " + b.minutes + "분"]])}
+    <div><h3 class="title">${b.menu ? "이렇게 만들어요" : "체험 내용"}</h3><p>${esc(b.desc)}</p></div>
+    ${b.menu ? `<div><h3 class="title">메뉴와 맛</h3><ul class="menu">${b.menu.map(m => `<li><div class="row"><strong>${esc(m.name)}</strong><strong class="red">${won(m.price)}</strong></div><p class="text">${esc(m.taste)}</p></li>`).join("")}</ul></div>` : ""}
+    ${b.notes && b.notes.length ? `<div><h3 class="title">주의사항</h3><ul class="notes">${b.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+    ${dialogButtons(b.id)}</div>`;
+}
+function perfDialog(p) {
+  const st = perfState(p);
+  return dialogHead(p.start + " - " + p.end, st === "now" ? `<span class="tag live">진행 중</span>` : st === "done" ? `<span class="tag">종료</span>` : "") + `<div class="dialog-body">
+    <h2 class="title-lg" id="dialog-title" tabindex="-1">${esc(p.title)}</h2>
+    ${infoRows([["종류", p.tag], ["출연", p.team], ["장소", FESTA.stage], ["공연 시간", p.start + " - " + p.end + " (" + (toMin(p.end) - toMin(p.start)) + "분)"]])}
+    ${p.desc ? `<div><h3 class="title">공연 내용</h3><p>${esc(p.desc)}</p></div>` : ""}
+    ${p.note ? `<div><h3 class="title">관람 안내</h3><p>${esc(p.note)}</p></div>` : ""}
+    ${dialogButtons(p.id)}</div>`;
+}
+function drawDialog() {
+  const b = findBooth(state.dialog), p = findPerf(state.dialog);
+  if (b || p) $("#dialog").innerHTML = b ? boothDialog(b) : perfDialog(p);
+}
+function openDialog(id) {
+  state.dialog = id;
+  drawDialog();
+  const d = $("#dialog");
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+  $("#dialog-title").focus({ preventScroll: true });
+}
+// 사진이 있으면 사진, 없으면(또는 못 불러오면) 기본 그림
+function picture(image, art, alt) {
+  const drawing = `<svg class="media" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(alt)}">${ART[art] ? ART[art]() : ART.hero()}</svg>`;
+  if (!image) return drawing;
+  return `<img class="media" src="${esc(image)}" alt="${esc(alt)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden>${drawing}</div>`;
+}
+
+/* ===== 16. 화면 그리기 ===== */
+function drawTabs() {
+  const n = z => BOOTHS.filter(b => placeOf(b).zone === z).length;
+  const options = {
+    part: [[1, "1부 오전"], [2, "2부 오후"]],
+    homeZone: [["field", `운동장 (${n("field")}곳)`, "festival"], ["indoor", `특별실 (${n("indoor")}곳)`, "school"]],
+    zone: [["all", `전체 (${BOOTHS.length}곳)`], ["field", `운동장 (${n("field")}곳)`], ["indoor", `특별실 (${n("indoor")}곳)`]],
+    mapFilter: [["all", "전체"], ["field", "운동장"], ["indoor", "특별실"], ["facility", "편의시설"]]
+  };
+  $$("[data-tabs]").forEach(box => {
+    const key = box.dataset.tabs, isTab = box.getAttribute("role") === "tablist";
+    box.innerHTML = options[key].map(([value, text, ic]) => {
+      const on = state[key] === value;
+      return `<button type="button" data-action="tab" data-key="${key}" data-value="${value}" ${isTab ? `role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}"` : `aria-pressed="${on}"`}>${ic ? icon(ic) : ""}${text}</button>`;
+    }).join("");
+  });
+}
+function drawChips(box, list, current, action) {
+  box.innerHTML = ["전체", ...new Set(list)].map(c =>
+    `<button type="button" class="btn compact" data-action="${action}" data-value="${esc(c)}" aria-pressed="${c === current}">${esc(c)}</button>`).join("");
+}
+function drawPerformances() {
+  const list = PERFORMANCES.filter(p => p.part === state.part).sort((a, b) => a.start.localeCompare(b.start));
+  $$('[data-list="performances"]').forEach(box => box.innerHTML = list.map(perfCard).join(""));
+  $("#timeline").innerHTML = list.map(p => `<li class="${perfState(p)}"><span class="mono" aria-hidden="true">${p.start}</span>${perfCard(p)}</li>`).join("");
+  // 지금 상황을 알려 주는 안내 줄
+  const now = clock(), live = PERFORMANCES.find(p => perfState(p) === "now"), next = PERFORMANCES.filter(p => toMin(p.start) > now).sort((a, b) => a.start.localeCompare(b.start))[0];
+  const text = now === -1 ? "축제 당일에는 진행 중인 공연이 자동으로 강조돼요."
+    : live ? `지금 진행 중: ${live.title}` : now === 9999 || !next ? "모든 공연이 끝났어요." : `다음 공연 ${next.start}: ${next.title}`;
+  $("#now-bar").innerHTML = `<span><strong>${esc(text)}</strong>${state.previewTime ? `<br><span class="small">${state.previewTime}이라고 가정한 미리보기</span>` : ""}</span>` +
+    (FESTA.showPreview && (now === -1 || state.previewTime) ? `<button type="button" class="btn compact" data-action="preview">${state.previewTime ? "미리보기 끝내기" : "진행 중 화면 미리보기"}</button>` : "");
+}
+// 띄어쓰기·대소문자를 무시하고, 입력 중인 낱자(ㄱ, ㅏ 등)는 빼고 비교합니다
+const forSearch = s => s.toLowerCase().replace(/\s/g, "").replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, "");
+function drawBooths() {
+  $("#home-booths").innerHTML = BOOTHS.filter(b => placeOf(b).zone === state.homeZone).slice(0, 3).map(boothCard).join("");
+  drawChips($("#category-chips"), CATEGORIES, state.category, "category");
+  const word = forSearch(state.query);
+  const list = BOOTHS.filter(b => forSearch(b.title).includes(word) && (state.zone === "all" || placeOf(b).zone === state.zone) && (state.category === "전체" || b.category === state.category));
+  $("#booth-count").textContent = `부스 ${list.length}곳 · 대기 현황: ${statusNote}`;
+  $("#search-clear").hidden = !state.query;
+  $("#all-booths").innerHTML = list.map(boothCard).join("") ||
+    `<div class="card empty" style="grid-column:1/-1"><p class="title">${state.query.trim() ? `'${esc(state.query.trim())}'에 맞는 부스가 없어요` : "조건에 맞는 부스가 없어요"}</p><p class="text">다른 이름으로 검색하거나 구역과 종류를 바꿔 보세요.</p><button type="button" class="btn" data-action="reset-booths">전체 부스 보기</button></div>`;
+}
+function places() {
+  return [
+    { id: "STAGE", kind: "field", stage: true, title: FESTA.stage, desc: `공연 ${PERFORMANCES.length}개가 열리는 곳입니다.`, map: FESTA.stageMap },
+    ...PLACES.map(p => ({ ...p, kind: p.zone, title: (p.zone === "field" ? "운동장 " : "") + p.name, booths: BOOTHS.filter(b => b.place === p.id) })),
+    ...FACILITIES.map(f => ({ ...f, kind: "facility" }))
+  ];
+}
+function drawMap() {
+  const list = places().filter(p => state.mapFilter === "all" || p.kind === state.mapFilter);
+  $("#pins").innerHTML = list.map(p => `<button type="button" class="pin ${p.stage ? "stage" : p.icon ? "facility" : "zone"}" style="left:${p.map[0]}%;top:${p.map[1]}%"
+    data-action="place" data-id="${p.id}" aria-pressed="${state.place === p.id}" aria-label="${esc(p.title)}${p.booths ? ", 부스 " + p.booths.length + "곳" : ""}">${p.icon ? icon(p.icon) : p.stage ? "메인 무대" : (p.zone === "field" ? esc(p.name) + " " : "") + p.booths.length + "곳"}</button>`).join("");
+  $("#room-names").innerHTML = PLACES.filter(p => p.zone === "indoor").map(p => `<text x="${p.map[0] * 8}" y="${p.map[1] * 10.8 + 76}">${esc(p.name)}</text>`).join("");
+  $("#place-list").innerHTML = list.map(p => `<li><button type="button" data-action="place" data-id="${p.id}"><span>${esc(p.title)}</span><span class="small">${p.booths ? "부스 " + p.booths.length + "곳" : p.stage ? "공연" : "편의시설"}</span></button></li>`).join("");
+  const p = list.find(x => x.id === state.place);
+  $("#map-info").innerHTML = !p ? `<h2 class="title">어디로 갈까요?</h2><p class="text">지도에서 장소를 누르거나 아래 목록에서 골라 보세요.</p>`
+    : p.booths ? `<div class="row"><h2 class="title-lg">${esc(p.title)}</h2><span class="tag blue">부스 ${p.booths.length}곳</span></div><p class="small">부스를 누르면 상세정보가 열려요 · 대기 현황: ${esc(statusNote)}</p>` +
+      (p.booths.length ? `<ul class="place-booths">${p.booths.map(b => `<li><button type="button" class="${state.pickedBooth === b.id ? "picked" : ""}" data-action="open" data-id="${b.id}" aria-haspopup="dialog"><span><span class="title">${esc(b.title)}</span><span class="small" style="display:block">${esc(b.id)} · ${esc(b.category)} · 1회 정원 ${b.capacity}명</span></span>${icon("keyboard_arrow_down")}${crowd(b).replace("<p", "<span").replace("</p>", "</span>")}</button></li>`).join("")}</ul>` : `<p class="text">이 장소에는 아직 부스가 없어요.</p>`)
+    : `<h2 class="title">${esc(p.title)}</h2><p class="text">${esc(p.desc)}</p>` + (p.stage ? `<a class="btn primary" href="#schedule" data-page="schedule">공연 일정 보기</a>` : "");
+}
+/* 담은 항목을 시간순으로 정리하고, 겹치는 일정을 찾습니다 */
+function myItems() {
+  const items = Object.keys(saved).map(id => {
+    const p = findPerf(id), b = findBooth(id), s = saved[id];
+    if (p) return { id, p, title: p.title, from: toMin(p.start), to: toMin(p.end) };
+    const from = s.time ? toMin(s.time) : null;
+    return { id, b, title: b.title, from, to: from === null ? null : from + b.minutes, done: !!s.done };
+  });
+  items.forEach(a => a.clash = a.from === null ? null : items.find(o => o !== a && o.from !== null && a.from < o.to && o.from < a.to));
+  return items.sort((a, b) => (a.from ?? 9999) - (b.from ?? 9999) || a.id.localeCompare(b.id));
+}
+function drawMy() {
+  const items = myItems(), booths = items.filter(i => i.b), done = booths.filter(i => i.done).length;
+  if (!items.length) {
+    $("#my-list").innerHTML = `<div class="card empty"><h2 class="title-lg">아직 담은 일정이 없어요</h2><p class="text">보고 싶은 공연과 가고 싶은 부스를 담으면 나만의 시간표가 만들어져요.</p>
+      <div class="actions"><a class="btn primary" href="#schedule" data-page="schedule">공연 고르러 가기</a><a class="btn" href="#booths" data-page="booths">부스 고르러 가기</a></div></div>`;
+    return;
+  }
+  const times = [];
+  for (let m = toMin(FESTA.boothOpen); m < toMin(FESTA.boothClose); m += 30) times.push(toTime(m));
+  $("#my-list").innerHTML = (booths.length ? `<div class="card"><div class="row"><h2 class="title">다녀온 부스</h2><span class="title red">${done} / ${booths.length}</span></div>
+      <div class="progress" aria-hidden="true"><i style="transform:scaleX(${done / booths.length})"></i></div></div>` : "") +
+    `<div class="my-tools"><button type="button" class="btn" data-action="copy">${icon("content_copy")}일정 복사하기</button><button type="button" class="btn" data-action="clear">${icon("delete")}모두 비우기</button></div>
+    <div class="stack" style="gap:8px">` + items.map(i => `<article class="card my-item open ${i.b ? "booth" : ""}">
+      <div class="row"><span class="mono">${i.from === null ? "시간 미정" : toTime(i.from) + " - " + toTime(i.to)}</span><span class="tag ${i.b ? "blue" : ""}">${i.b ? "체험 부스" : "공연"}</span></div>
+      <div class="row"><div><h3 class="title"><button type="button" class="cover" data-action="open" data-id="${i.id}" aria-haspopup="dialog">${esc(i.title)}</button></h3><p class="small">${esc(i.b ? i.b.id + " · " + placeName(i.b) + " · 약 " + i.b.minutes + "분" : FESTA.stage + " · " + i.p.team)}</p></div>
+        <button type="button" class="btn-icon" data-action="save" data-id="${i.id}" aria-label="${esc(i.title)} 빼기">${icon("close")}</button></div>
+      ${i.clash ? `<p class="small warn">'${esc(i.clash.title)}' 일정과 시간이 겹쳐요.</p>` : ""}
+      ${i.b ? `<div class="controls"><select data-time="${i.id}" aria-label="${esc(i.title)} 방문 시간"><option value="">시간 정하기</option>${times.map(t => `<option ${saved[i.id].time === t ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <button type="button" class="btn compact ${i.done ? "saved" : ""}" style="min-height:40px" data-action="done" data-id="${i.id}" aria-pressed="${i.done}">${i.done ? icon("check") : ""}다녀왔어요</button>
+        <button type="button" class="btn compact" style="min-height:40px" data-action="find" data-id="${i.id}">지도</button></div>` : ""}
+    </article>`).join("") + "</div>";
+}
+function drawNotices() {
+  drawChips($("#notice-chips"), NOTICES.map(n => n.type), state.noticeType, "notice-type");
+  const list = NOTICES.filter(n => state.noticeType === "전체" || n.type === state.noticeType)
+    .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.date.localeCompare(a.date));
+  $("#notice-list").innerHTML = list.map(n => {
+    const open = state.openNotices.includes(n.id);
+    return `<article class="card notice"><button type="button" data-action="notice" data-id="${n.id}" aria-expanded="${open}" aria-controls="body-${n.id}">
+      <span><span class="meta"><span class="tag ${n.pin ? "teal" : ""}">${n.pin ? "중요" : esc(n.type)}</span><span class="small">${n.date.replace(/-/g, ".")}</span></span><span class="title">${esc(n.title)}</span></span>
+      <span class="arrow">${icon("keyboard_arrow_down")}</span></button><div class="answer" id="body-${n.id}" ${open ? "" : "hidden"}>${esc(n.body)}</div></article>`;
+  }).join("");
+}
+function drawNav() {
+  const count = Object.keys(saved).length;
+  const html = Object.entries(PAGES).map(([id, name]) => `<a href="#${id}" data-page="${id}" ${state.page === id ? 'aria-current="page"' : ""}>${name}${id === "my" && count ? ` <span class="count" aria-label="${count}개 담음">${count}</span>` : ""}</a>`).join("");
+  $(".nav").innerHTML = html;
+  $("#mobile-nav").innerHTML = html;
+}
+function drawAll() { drawNav(); drawTabs(); drawPerformances(); drawBooths(); drawMap(); drawMy(); drawNotices(); }
+
+/* 기본 정보 채우기: data-fill="이름" 자리에 FESTA의 내용이 들어갑니다 */
+function fillInfo() {
+  const [y, m, d] = FESTA.date.split("-").map(Number);
+  const day = "일월화수목금토"[new Date(y, m - 1, d).getDay()];
+  const values = {
+    ...FESTA,
+    when: `${FESTA.date.replace(/-/g, ".")} (${day}) ${FESTA.open} - ${FESTA.close}`,
+    stageInfo: `${FESTA.stage} · 공연 10분 전까지 와 주세요`,
+    boothInfo: `운영 시간 ${FESTA.boothOpen} - ${FESTA.boothClose} · 가고 싶은 부스를 담아 보세요`,
+    contactLine: FESTA.contact ? ` · 문의 ${FESTA.contact}` : ""
+  };
+  $$("[data-fill]").forEach(el => el.innerHTML = brand(values[el.dataset.fill]));
+  $("#stat-stage").textContent = PERFORMANCES.length + "팀";
+  $("#stat-booth").textContent = BOOTHS.length + "곳";
+  $("#stat-work").textContent = WORKS.length + "팀";
+  $("#hero-image").innerHTML = picture(FESTA.heroImage, "hero", "운동장 무대 공연과 체험 부스를 즐기는 학생들");
+  $("#works").innerHTML = WORKS.map(w => `<article class="card lift"><div class="head"><h3 class="title">${esc(w.title)}</h3><p class="small">${esc(w.meta)}</p></div>${picture(w.image, w.art, w.title)}<p class="text">${esc(w.desc)}</p></article>`).join("");
+}
+
+/* ===== 17. 페이지 이동 (부드럽게 사라졌다가 나타남) ===== */
+let pageTimer;
+function go(page, addHistory = true) {
+  if (!PAGES[page]) page = "home";
+  closeMenu();
+  if ($("#dialog").open) $("#dialog").close();
+  if (page === state.page) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const first = !state.page;
+  const old = $(".page:not([hidden])");
+  state.page = page;
+  if (addHistory) { try { history.pushState(null, "", "#" + page); } catch (e) { /* 미리보기 창에서는 주소가 안 바뀔 수 있음 */ } }
+  drawNav();
+  document.title = (page === "home" ? "" : PAGES[page] + " | ") + plain(FESTA.name) + " | " + FESTA.school;
+  clearTimeout(pageTimer);
+  if (old) old.classList.add("leaving");
+  pageTimer = setTimeout(() => {
+    $$(".page").forEach(p => { p.hidden = p.id !== "page-" + page; p.classList.remove("leaving", "entering"); });
+    const now = $("#page-" + page);
+    now.classList.add("entering");
+    window.scrollTo(0, 0);
+    if (!first) $("h1", now).focus({ preventScroll: true });
+  }, old ? 150 : 0);
+}
+const fromHash = () => { const p = location.hash.slice(1); return PAGES[p] ? p : "home"; };
+window.addEventListener("popstate", () => { if (fromHash() !== state.page) go(fromHash(), false); });
+
+/* ===== 18. 알림과 메뉴 ===== */
+let toastTimer, toastAction;
+function toast(text, button, action) {
+  const t = $("#toast");
+  toastAction = action;
+  ($("dialog[open]") || document.body).append(t);   // 팝업창이 열려 있으면 그 위에 보이게
+  t.innerHTML = `<span>${esc(text)}</span>` + (button ? `<button type="button" data-action="toast">${esc(button)}</button>` : "");
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.hidden = true, 4500);
+}
+function setMenu(open) {
+  $("#mobile-nav").hidden = !open;
+  const b = $("#menu-btn");
+  b.setAttribute("aria-expanded", open);
+  b.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+  b.innerHTML = icon(open ? "close" : "menu");
+}
+function closeMenu() { setMenu(false); }
+$("#menu-btn").addEventListener("click", () => setMenu($("#mobile-nav").hidden));
+
+/* ===== 19. 버튼을 눌렀을 때 하는 일 ===== */
+const actions = {
+  tab(el) {
+    const key = el.dataset.key;
+    state[key] = key === "part" ? Number(el.dataset.value) : el.dataset.value;
+    if (key === "mapFilter") { state.place = ""; state.pickedBooth = ""; }
+    drawTabs(); drawPerformances(); drawBooths(); drawMap();
+    const box = { part: state.page === "schedule" ? "#timeline" : "#page-home [data-list]", homeZone: "#home-booths", zone: "#all-booths" }[key];
+    if (box) replay($(box));
+  },
+  category(el) { state.category = el.dataset.value; drawBooths(); replay($("#all-booths")); },
+  "reset-booths"() { state.zone = "all"; state.category = "전체"; state.query = ""; $("#booth-search").value = ""; drawTabs(); drawBooths(); },
+  save(el) {
+    const id = el.dataset.id, before = saved[id];
+    if (before) delete saved[id]; else saved[id] = {};
+    changed();
+    if (before) toast("일정에서 뺐어요", "되돌리기", () => { saved[id] = before; changed(); });
+    else toast("나만의 축제에 담았어요", "보러 가기", () => go("my"));
+  },
+  done(el) { saved[el.dataset.id].done = !saved[el.dataset.id].done; changed(); },
+  clear() { const before = saved; saved = {}; changed(); toast("모두 비웠어요", "되돌리기", () => { saved = before; changed(); }); },
+  copy() {
+    const text = plain(FESTA.name) + " 나만의 축제\n" + myItems().map(i => (i.from === null ? "시간 미정" : toTime(i.from) + "-" + toTime(i.to)) + "  " + i.title + " (" + (i.b ? i.b.id + ", " + placeName(i.b) : FESTA.stage) + ")").join("\n");
+    copyText(text).then(ok => toast(ok ? "일정을 복사했어요. 메신저에 붙여 넣어 보세요" : "이 브라우저에서는 복사할 수 없어요. 화면을 캡처해 주세요"));
+  },
+  open(el) { openDialog(el.dataset.id); },
+  close() { $("#dialog").close(); },
+  "clear-search"() { state.query = ""; const i = $("#booth-search"); i.value = ""; drawBooths(); i.focus(); },
+  preview() {   // 두 번째 공연이 진행 중인 것처럼 보여 줍니다
+    state.previewTime = state.previewTime ? "" : toTime(toMin(PERFORMANCES[1].start) + 10);
+    if (state.previewTime) state.part = PERFORMANCES[1].part;
+    drawTabs(); drawPerformances();
+  },
+  find(el) {
+    const b = findBooth(el.dataset.id);
+    state.mapFilter = "all"; state.place = b ? b.place : "STAGE"; state.pickedBooth = b ? b.id : "";
+    drawTabs(); drawMap();
+    if ($("#dialog").open) $("#dialog").close();
+    if (state.page !== "map") go("map");
+  },
+  place(el) {
+    state.pickedBooth = "";
+    state.place = el.dataset.id;
+    drawMap();
+    replay($("#map-info"));
+    $("#map-info").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  },
+  "notice-type"(el) { state.noticeType = el.dataset.value; drawNotices(); replay($("#notice-list")); },
+  notice(el) {
+    const id = el.dataset.id, open = state.openNotices;
+    state.openNotices = open.includes(id) ? open.filter(x => x !== id) : [...open, id];
+    drawNotices();
+  },
+  toast() { $("#toast").hidden = true; if (toastAction) toastAction(); }
+};
+function changed() { store(); drawNav(); drawPerformances(); drawBooths(); drawMap(); drawMy(); drawDialog(); }
+function replay(el) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    t.remove(); return ok;
+  }
+}
+document.addEventListener("click", e => {
+  const link = e.target.closest("a[data-page]");
+  if (link) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(link.dataset.page); return; }
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  // 화면을 다시 그린 뒤에도 키보드 위치가 유지되도록 같은 버튼을 찾아 둡니다
+  const page = el.closest(".page, dialog"), d = el.dataset;
+  actions[d.action](el);
+  if (page && !page.hidden && !document.contains(el)) {
+    const same = $$(`[data-action="${d.action}"]`, page).find(x => x.dataset.id === d.id && x.dataset.key === d.key && x.dataset.value === d.value && x.offsetParent);
+    if (same) same.focus({ preventScroll: true });
+  }
+});
+document.addEventListener("change", e => {
+  const id = e.target.dataset.time;
+  if (!id) return;
+  saved[id].time = e.target.value;
+  changed();
+  const s = $(`[data-time="${id}"]`); if (s) s.focus({ preventScroll: true });
+});
+// 부스 이름 실시간 검색
+$("#booth-search").addEventListener("input", e => { state.query = e.target.value; drawBooths(); });
+// 팝업창: 바깥쪽을 누르면 닫고, 닫힌 뒤에는 눌렀던 카드로 돌아갑니다
+$("#dialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#dialog").addEventListener("close", () => {
+  document.body.append($("#toast"));
+  const back = $$(`#page-${state.page} [data-action="open"]`).find(x => x.dataset.id === state.dialog && x.offsetParent);
+  state.dialog = "";
+  if (back) back.focus({ preventScroll: true });
+});
+// 축제 당일에는 30초마다 시계를 확인해 진행 중인 공연을 바꿔 줍니다
+let lastState = "";
+setInterval(() => {
+  const s = PERFORMANCES.map(perfState).join() + (clock() === -1);
+  if (lastState && s !== lastState) { drawPerformances(); drawDialog(); }
+  lastState = s;
+}, 30000);
+// 탭에서 방향키(← →)로 이동, Esc로 메뉴 닫기
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeMenu();
+  const tab = e.target.closest && e.target.closest('[role="tab"]');
+  if (!tab || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const all = $$('[role="tab"]', tab.parentElement);
+  all[(all.indexOf(tab) + (e.key === "ArrowRight" ? 1 : -1) + all.length) % all.length].click();
+});
+
+/* ===== 20. 기본 그림 (수정하지 않아도 됩니다) ===== */
+const INK = 'stroke="#271818" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+function person(x, y, s, top, hair, o = {}) {   // x, y: 발 위치 / s: 크기
+  const arm = o.up ? "M-22 -92L-46 -132M22 -92L46 -132" : o.play ? "M-22 -90L-34 -60L-4 -56M22 -90L38 -66L12 -52" : "M-22 -92L-36 -54M22 -92L36 -54";
+  return `<g transform="translate(${x} ${y}) scale(${s})" ${INK}>
+    ${o.back ? "" : `<path d="M-10 -40V0M10 -40V0" stroke="#3D4C6B" stroke-width="15"/>`}
+    ${o.long ? `<path d="M-31 -138q0 -34 31 -34t31 34v44h-62z" fill="${hair}"/>` : ""}
+    <path d="${arm}" stroke="#271818" stroke-width="17" fill="none"/><path d="${arm}" stroke="${top}" stroke-width="11" fill="none"/>
+    <path d="M-24 -84q0 -18 18 -18h12q18 0 18 18v48h-48z" fill="${top}"/>
+    <circle cy="-130" r="27" fill="${o.back ? hair : "#FFD9C2"}"/>
+    ${o.back ? "" : `<path d="M-28 -132q-2 -30 28 -30t28 30q-14 -2 -22 -14q-10 12 -34 14z" fill="${hair}"/><path d="M-10 -124v3M10 -124v3" stroke-width="5"/><path d="M-7 -114q7 7 14 0" fill="none"/>`}
+  </g>`;
+}
+function booth(x, y, color) {
+  const stripes = [0, 1, 2, 3, 4].map(i => `<path d="M${i * 32} 0h32v34a16 16 0 0 1 -32 0z" fill="${i % 2 ? "#fff" : color}"/>`).join("");
+  return `<g transform="translate(${x} ${y})" ${INK}><path d="M10 30V150M150 30V150" stroke-width="6"/><rect x="4" y="95" width="152" height="58" rx="6" fill="#fff"/>${stripes}<circle cx="50" cy="84" r="11" fill="#FFD166"/><circle cx="80" cy="84" r="11" fill="#7BD6C9"/><circle cx="110" cy="84" r="11" fill="${color}"/></g>`;
+}
+function bunting(y) {
+  const c = ["#C92A42", "#FFD166", "#2B6CB0", "#00786D"];
+  return `<g ${INK}><path d="M0 ${y}Q200 ${y + 50} 400 ${y}T800 ${y}" fill="none"/>` + [...Array(16)].map((_, i) => {
+    const px = 25 + i * 50, t = (px % 400) / 400, py = y + (px < 400 ? 1 : -1) * 100 * t * (1 - t) ;
+    return `<path d="M${px - 13} ${py}h26l-13 28z" fill="${c[i % 4]}"/>`; }).join("") + "</g>";
+}
+const steam = (x, y) => `<path d="M${x} ${y}q-14 -16 0 -32t0 -32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
+// 먹거리 부스 조리 모습의 배경: 천막, 요리하는 학생, 조리대
+function kitchen(food) {
+  const awning = [...Array(10)].map((_, i) => `<path d="M${i * 80} 0h80v44a40 26 0 0 1 -80 0z" fill="${i % 2 ? "#fff" : "#C92A42"}"/>`).join("");
+  return `<rect width="800" height="450" fill="#A9CDF2"/><g ${INK}>${awning}</g>${person(150, 425, 1.75, "#fff", "#271818")}
+    <g ${INK}><path d="M118 285h64l8 80h-80z" fill="#C92A42"/><path d="M112 172q-26 -8 -18 -34q12 -20 32 -10q24 -24 48 0q26 -8 32 12q4 26 -18 32z" fill="#fff"/><path d="M112 172h76v16h-76z" fill="#fff"/></g>
+    <path d="M190 268L262 250" stroke="#271818" stroke-width="28" stroke-linecap="round"/><path d="M190 268L262 250" stroke="#fff" stroke-width="22" stroke-linecap="round"/><circle cx="266" cy="249" r="14" fill="#FFD9C2" ${INK}/>
+    <rect y="344" width="800" height="106" fill="#F3D9A8" stroke="#271818" stroke-width="3"/><rect y="344" width="800" height="18" fill="#E2B878" stroke="#271818" stroke-width="3"/>${food}`;
+}
+const ART = {
+  waffle: () => kitchen(`<g ${INK}><path d="M255 318l20 -92h170l20 92z" fill="#4A4F55"/><path d="M275 226l14 -88h142l14 88z" fill="#6B7278"/><rect x="284" y="240" width="152" height="66" rx="14" fill="#F2B35B"/><path d="M322 240v66M360 240v66M398 240v66M284 273h152"/><rect x="238" y="318" width="244" height="26" rx="8" fill="#C92A42"/></g>
+    <g ${INK}><ellipse cx="610" cy="336" rx="86" ry="17" fill="#fff"/><circle cx="600" cy="288" r="40" fill="#F2B35B"/><path d="M574 258v60M600 248v80M626 258v60M562 288h76M568 268h64M568 308h64"/><path d="M590 262q6 -26 28 -14q24 -2 20 20q-20 16 -48 -6z" fill="#fff"/><path d="M632 246q18 -8 22 8q-6 18 -18 18q-12 -10 -4 -26z" fill="#C92A42"/><path d="M698 260h50l-7 84h-36z" fill="#FFF1A8"/><path d="M728 260l12 -46" stroke-width="6"/><circle cx="716" cy="290" r="9" fill="#FFD166"/></g>${steam(330, 120)}${steam(390, 120)}`),
+  tteok: () => kitchen(`<g ${INK}><path d="M205 262h330l-26 70q-6 14 -22 14H253q-16 0 -22 -14z" fill="#4A4F55"/><ellipse cx="370" cy="262" rx="165" ry="38" fill="#D8341F"/>${[[270,258,20],[320,276,-15],[372,254,10],[425,272,-25],[470,256,15],[345,240,-10],[415,244,30]].map(([x,y,a]) => `<rect x="${x - 26}" y="${y - 8}" width="52" height="16" rx="8" fill="#FFE3D0" transform="rotate(${a} ${x} ${y})"/>`).join("")}<path d="M300 246l24 8l-22 12zM440 252l24 6l-20 12z" fill="#E9B872"/><path d="M392 262L470 150" stroke-width="14"/><path d="M392 262L470 150" stroke="#C98F55" stroke-width="8"/></g>
+    <g ${INK}><path d="M580 262h84l-12 84h-60z" fill="#fff"/><path d="M586 300h72" stroke="#C92A42" stroke-width="12"/><path d="M580 262q42 -36 84 0z" fill="#D8341F"/><path d="M640 246l26 -50" stroke-width="5"/><path d="M694 268h56l-7 78h-42z" fill="#FBE8C8"/><path d="M690 268h64"/></g>${steam(320, 190)}${steam(400, 190)}`),
+  hero: () => `<rect width="800" height="450" fill="#CFE4FF"/><path d="M0 250q120 -70 260 -20t280 -10t260 10v220H0z" fill="#A9D8B0"/><rect y="330" width="800" height="120" fill="#F3D9A8"/>
+    ${bunting(28)}
+    <g ${INK}><rect x="235" y="95" width="330" height="225" rx="10" fill="#3D2C2C"/><path d="M235 105h75q0 120 -75 170zM565 105h-75q0 120 75 170z" fill="#C92A42"/><rect x="215" y="296" width="370" height="50" rx="6" fill="#F8DCDC"/><rect x="315" y="72" width="170" height="62" rx="16" fill="#fff"/></g>
+    <text x="400" y="121" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="50" fill="#C92A42">SR</text>
+    <path d="M340 134L300 296h90zM460 134L410 296h90z" fill="#FFD166" opacity=".28"/>
+    ${person(400, 304, .82, "#FFD166", "#271818", { up: 1 })}${person(322, 304, .74, "#7DB6FF", "#5A3A2A", { play: 1 })}${person(478, 304, .74, "#7BD6C9", "#271818", { long: 1, play: 1 })}
+    ${booth(28, 205, "#C92A42")}${booth(612, 205, "#2B6CB0")}
+    ${person(200, 425, .82, "#2B6CB0", "#5A3A2A", { long: 1 })}${person(60, 432, .85, "#FFD166", "#271818")}${person(745, 432, .85, "#C92A42", "#5A3A2A", { long: 1 })}${person(610, 425, .82, "#00786D", "#271818")}
+    ${[290, 360, 430, 505].map((x, i) => person(x, 505, .85, ["#C92A42", "#7DB6FF", "#FFD166", "#00786D"][i], i % 2 ? "#5A3A2A" : "#271818", { up: 1, back: 1 })).join("")}`,
+  paint: () => `<rect width="800" height="450" fill="#FFE9E8"/><rect y="340" width="800" height="110" fill="#E8C9A6"/>
+    <g ${INK}><rect x="60" y="50" width="230" height="170" fill="#CFE4FF" stroke-width="10" stroke="#A6072D"/><path d="M66 180l60 -70l50 50l40 -35l68 55v35H66z" fill="#7BC08A"/><circle cx="240" cy="90" r="20" fill="#FFD166"/>
+    <rect x="330" y="70" width="150" height="190" fill="#FFF8F7" stroke-width="10" stroke="#2B6CB0"/><path d="M405 235V160" stroke="#00786D" stroke-width="7"/><g fill="#C92A42"><circle cx="405" cy="125" r="18"/><circle cx="378" cy="145" r="18"/><circle cx="432" cy="145" r="18"/><circle cx="390" cy="170" r="18"/><circle cx="420" cy="170" r="18"/></g><circle cx="405" cy="150" r="13" fill="#FFD166"/>
+    <rect x="600" y="270" width="130" height="110" fill="#fff"/><path d="M645 270q-36 -44 0 -84v-24h40v24q36 40 0 84z" fill="#2B6CB0"/><path d="M628 226h74" stroke="#fff" stroke-width="8"/></g>
+    ${person(190, 420, 1.1, "#C92A42", "#271818", { long: 1 })}${person(300, 420, 1.1, "#FFD166", "#5A3A2A")}${person(530, 420, 1.1, "#7BD6C9", "#271818", { up: 1 })}`,
+  band: () => `<rect width="800" height="450" fill="#3D2C2C"/><path d="M120 0L20 380h230zM680 0L550 380h230z" fill="#FFB3B4" opacity=".35"/><path d="M400 0L270 380h260z" fill="#FFD166" opacity=".35"/><rect y="370" width="800" height="80" fill="#A6072D"/>
+    ${person(400, 330, 1, "#7DB6FF", "#271818", { up: 1 })}
+    <g ${INK}><circle cx="400" cy="318" r="52" fill="#fff"/><circle cx="400" cy="318" r="36" fill="#FFE6E6"/><ellipse cx="325" cy="290" rx="34" ry="24" fill="#C92A42"/><ellipse cx="475" cy="290" rx="34" ry="24" fill="#C92A42"/><ellipse cx="300" cy="222" rx="42" ry="8" fill="#FFD166"/><ellipse cx="500" cy="222" rx="42" ry="8" fill="#FFD166"/><path d="M300 230V370M500 230V370"/></g>
+    <text x="400" y="332" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="38" fill="#C92A42">SR</text>
+    ${[[170, "#FFD166", "#5A3A2A", "#C92A42"], [630, "#7BD6C9", "#271818", "#2B6CB0"]].map(([x, t, h, g]) => person(x, 425, 1.35, t, h, { play: 1, long: x > 400 }) + `<g ${INK} transform="translate(${x} 345) rotate(-20)"><path d="M20 -6h95v12H20z" fill="#5A3A2A"/><path d="M-42 0q0 -30 30 -22q14 6 32 -4v52q-18 -10 -32 -4q-30 8 -30 -22z" fill="${g}"/></g>`).join("")}`,
+  robot: () => `<rect width="800" height="450" fill="#D9ECFF"/><g ${INK}><rect x="250" y="40" width="300" height="130" rx="12" fill="#00477F"/><path d="M290 80h90M290 105h150M290 130h60" stroke="#A8CCFF" stroke-width="8"/><path d="M480 85l25 20l-25 20" stroke="#FFD166" stroke-width="8" fill="none"/></g>
+    ${person(130, 380, 1.3, "#C92A42", "#271818")}${person(680, 380, 1.3, "#FFD166", "#5A3A2A", { long: 1 })}
+    <rect y="330" width="800" height="120" fill="#fff" stroke="#271818" stroke-width="3"/><path d="M40 420Q200 350 400 415T760 380" fill="none" stroke="#271818" stroke-width="9"/>
+    <g ${INK}><path d="M400 190v-28"/><circle cx="400" cy="156" r="9" fill="#C92A42"/><rect x="345" y="190" width="110" height="80" rx="18" fill="#7DB6FF"/><circle cx="378" cy="226" r="11" fill="#fff"/><circle cx="422" cy="226" r="11" fill="#fff"/><path d="M382 250h36"/><rect x="335" y="278" width="130" height="80" rx="16" fill="#FFD166"/><circle cx="360" cy="368" r="24" fill="#3D2C2C"/><circle cx="440" cy="368" r="24" fill="#3D2C2C"/><path d="M335 300l-40 -24M465 300l40 -24" stroke-width="9"/></g>
+    <text x="400" y="331" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="36" fill="#C92A42">SR</text>
+    <g ${INK}><rect x="560" y="352" width="70" height="34" rx="10" fill="#C92A42"/><circle cx="577" cy="390" r="10" fill="#271818"/><circle cx="613" cy="390" r="10" fill="#271818"/></g>`
+};
+
+/* ===== 21. 시작 ===== */
+fillInfo();
+{ const live = PERFORMANCES.find(p => perfState(p) === "now"); if (live) state.part = live.part; }   // 당일에는 진행 중인 시간대를 먼저 보여 줌
+drawAll();
+go(fromHash(), false);
+</script>
+</body>
+</html>
